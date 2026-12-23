@@ -12,17 +12,19 @@ import (
 
 // main
 func main() {
-	mh := new(handlers.MainHandler)
-	mh.Serv = new(services.Service)
-	mh.Serv.UserRep = new(repositories.MapRepository)
-	mh.Serv.UserRep.InitStorage()
-	mh.Serv.RoleRep = new(repositories.MapRepository)
-	mh.Serv.RoleRep.InitStorage()
+
+	userRep := new(repositories.MapRepository)
+	roleRep := new(repositories.MapRepository)
+	userRep.InitStorage()
+	roleRep.InitStorage()
 
 	demo_admin := model.NewAdmin("admin", "123")
-	mh.Serv.RoleRep.CreateRow(demo_admin)
+	roleRep.CreateRow(demo_admin)
 	demo_guest := model.NewGuest("guest", "123")
-	mh.Serv.RoleRep.CreateRow(demo_guest)
+	roleRep.CreateRow(demo_guest)
+
+	service := services.NewService(userRep, roleRep)
+	mh := handlers.NewMainHandler(service)
 
 	logger := new(loggers.FileLogger)
 	logger.LogDirOpen("logs")
@@ -31,10 +33,10 @@ func main() {
 
 	verify := mh.CheckAuthorization
 
-	http.HandleFunc("/users/auth", logger.LogFunc(mh.GiveToken))
-	http.HandleFunc("/users", logger.LogFunc(verify(mh.CreateUserHandler)))
-	http.HandleFunc("/users/{id}", logger.LogFunc(verify(mh.GetUserByIdHandler)))
-	http.HandleFunc("/users/delete/{id}", logger.LogFunc(verify(mh.DeleteUserHandler)))
-	http.HandleFunc("/users/update", logger.LogFunc(verify(mh.UpdateUserHandler)))
+	http.HandleFunc("POST /users/auth", logger.LogFunc(mh.GiveToken))
+	http.HandleFunc("POST /users", logger.LogFunc(verify(mh.CreateUserHandler)))
+	http.HandleFunc("GET /users/{id}", logger.LogFunc(verify(mh.GetUserByIdHandler)))
+	http.HandleFunc("DELETE /users/delete/{id}", logger.LogFunc(verify(mh.DeleteUserHandler)))
+	http.HandleFunc("PUT /users/update", logger.LogFunc(verify(mh.UpdateUserHandler)))
 	http.ListenAndServe(":8080", nil)
 }

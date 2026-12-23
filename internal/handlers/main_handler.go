@@ -21,3 +21,10 @@ var (
 	ErrForbiddenAction = errors.New("forbidden action")
 	ErrExpiredToken    = errors.New("expired data")
 )
+
+// конструктор главного обработчика
+func NewMainHandler(serv *services.Service) (mh *MainHandler) {
+	mh = new(MainHandler)
+	mh.Serv = serv
+	return
+}

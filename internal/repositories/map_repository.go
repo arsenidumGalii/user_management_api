@@ -49,7 +49,7 @@ func (mp *MapRepository) DeleteRow(id int) error {
 	mp.mu.Lock()
 	defer mp.mu.Unlock()
 
-	if _, ok := mp.storage[id]; ok {
+	if _, ok := mp.storage[id]; !ok {
 		return fmt.Errorf("can not delete element in map: %w", ErrEntityNotExist)
 	}
 
@@ -63,11 +63,16 @@ func (mp *MapRepository) UpdateRow(entity Entity) error {
 	mp.mu.Lock()
 	defer mp.mu.Unlock()
 
-	if _, ok := mp.storage[entity.GetID()]; ok {
+	if _, ok := mp.storage[entity.GetID()]; !ok {
 		return fmt.Errorf("can not update element in map: %w", ErrEntityNotExist)
 	}
 
 	mp.storage[entity.GetID()] = entity
 
 	return nil
+}
+
+// Поиск по неполному совпадению
+func (mp *MapRepository) FindRow(...any) ([]Entity, error) {
+	return nil, nil
 }

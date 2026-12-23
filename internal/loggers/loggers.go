@@ -30,7 +30,7 @@ func (fl *FileLogger) LogFileOpen(name string, salt int) error {
 		return fmt.Errorf("can not create file: %w", err)
 	}
 	fl.file = file
-	fl.logger = slog.New(slog.NewTextHandler(file, nil))
+	fl.logger = slog.New(slog.NewTextHandler(file, &slog.HandlerOptions{AddSource: true}))
 	return nil
 }
 
@@ -48,7 +48,7 @@ func (fl *FileLogger) LogDirOpen(dir string) error {
 func (fl *FileLogger) LogFunc(handleFunc func(http.ResponseWriter, *http.Request) error) func(http.ResponseWriter, *http.Request) {
 
 	return func(rw http.ResponseWriter, req *http.Request) {
-		fl.logger.Info("Get request", "request_method", req.Method)
+		fl.logger.Info("Get request", "request_method", req.Method, "request_url", req.URL.String())
 		err := handleFunc(rw, req)
 		if err != nil {
 			fl.logger.Error("Error occured through handling", "error_text", err.Error())

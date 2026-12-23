@@ -13,7 +13,7 @@ type Repository interface {
 	GetRow(id int) (Entity, error)
 	DeleteRow(id int) error
 	UpdateRow(entity Entity) error
-	//FindRow(...any) error
+	FindRow(...any) ([]Entity, error)
 	//ParticlyUpdateRow(entity *Entity) error
 	InitStorage()
 }

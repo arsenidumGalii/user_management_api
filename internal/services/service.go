@@ -17,3 +17,11 @@ var (
 	ErrNotNaturalAge   = errors.New("age is not natural")
 	ErrAgeGreaterLimit = errors.New("age greater limit (150)")
 )
+
+// конструктор сервиса
+func NewService(typeUserRep repositories.Repository, typeRoleRep repositories.Repository) (serv *Service) {
+	serv = new(Service)
+	serv.UserRep = typeUserRep
+	serv.RoleRep = typeRoleRep
+	return
+}

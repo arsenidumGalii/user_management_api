@@ -7,17 +7,23 @@ import (
 
 type User = model.User
 
-func (serv *Service) CreateUser(user *User) error {
-
+func checkUserValidacy(user *User) (err error) {
 	if user.ID < 0 {
 		return fmt.Errorf("invalid id: %w", ErrNotNaturalID)
 	}
 
-	if -1 > user.Age {
+	if user.Age < 0 {
 		return fmt.Errorf("invalid age: %w", ErrNotNaturalAge)
 	} else if user.Age > 150 {
 		return fmt.Errorf("invalid age: %w", ErrAgeGreaterLimit)
 	}
+
+	return nil
+}
+
+func (serv *Service) CreateUser(user *User) error {
+
+	checkUserValidacy(user)
 
 	err := serv.UserRep.CreateRow(user)
 
@@ -29,17 +35,10 @@ func (serv *Service) CreateUser(user *User) error {
 }
 
 func (serv *Service) UpdateUser(user *User) error {
+
+	checkUserValidacy(user)
+
 	err := serv.UserRep.UpdateRow(user)
-
-	if user.ID < 0 {
-		return fmt.Errorf("invalid id: %w", ErrNotNaturalID)
-	}
-
-	if -1 > user.Age {
-		return fmt.Errorf("invalid age: %w", ErrNotNaturalAge)
-	} else if user.Age > 150 {
-		return fmt.Errorf("invalid age: %w", ErrAgeGreaterLimit)
-	}
 
 	if err != nil {
 		return fmt.Errorf("can not update user: %w", err)
