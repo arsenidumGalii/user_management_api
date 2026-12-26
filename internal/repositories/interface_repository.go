@@ -6,6 +6,7 @@ import (
 )
 
 type Entity = model.Entity
+type EntityFilter = model.EntityFilter
 
 // описание интерфейса репозитория
 type Repository interface {
@@ -13,7 +14,7 @@ type Repository interface {
 	GetRow(id int) (Entity, error)
 	DeleteRow(id int) error
 	UpdateRow(entity Entity) error
-	FindRow(...any) ([]Entity, error)
+	FindRow(entityFilter model.EntityFilter) ([]Entity, error)
 	//ParticlyUpdateRow(entity *Entity) error
 	InitStorage()
 }

@@ -73,6 +73,17 @@ func (mp *MapRepository) UpdateRow(entity Entity) error {
 }
 
 // Поиск по неполному совпадению
-func (mp *MapRepository) FindRow(...any) ([]Entity, error) {
-	return nil, nil
+func (mp *MapRepository) FindRow(entityFilter EntityFilter) ([]Entity, error) {
+	var hasFound bool = false
+	var findEntities []Entity = make([]Entity, 5)
+	for _, entity := range mp.storage {
+		if entityFilter.CheckByFilter(entity) {
+			findEntities = append(findEntities, entity)
+			hasFound = true
+		}
+	}
+	if hasFound {
+		return findEntities, nil
+	}
+	return nil, ErrEntityNotExist
 }
