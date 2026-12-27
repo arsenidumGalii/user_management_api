@@ -1,8 +1,8 @@
 package services
 
 import (
-	"custom_http_api/internal/model"
 	"fmt"
+	"user_managment_api/internal/model"
 )
 
 type Role = model.Role

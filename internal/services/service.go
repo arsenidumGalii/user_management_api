@@ -1,8 +1,8 @@
 package services
 
 import (
-	"custom_http_api/internal/repositories"
 	"errors"
+	"user_managment_api/internal/repositories"
 )
 
 // структура сервиса

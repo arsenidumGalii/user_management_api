@@ -1,13 +1,13 @@
 package handlers
 
 import (
-	"custom_http_api/internal/model"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"strings"
 	"time"
+	"user_managment_api/internal/model"
 )
 
 type Role = model.Role

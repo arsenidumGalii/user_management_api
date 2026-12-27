@@ -1,13 +1,13 @@
 package main
 
 import (
-	"custom_http_api/internal/handlers"
-	"custom_http_api/internal/loggers"
-	"custom_http_api/internal/model"
-	"custom_http_api/internal/repositories"
-	"custom_http_api/internal/services"
 	"net/http"
 	"time"
+	"user_managment_api/internal/handlers"
+	"user_managment_api/internal/loggers"
+	"user_managment_api/internal/model"
+	"user_managment_api/internal/repositories"
+	"user_managment_api/internal/services"
 )
 
 // main

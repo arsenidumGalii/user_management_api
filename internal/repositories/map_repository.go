@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"context"
 	"fmt"
 	"sync"
 )
@@ -12,12 +13,13 @@ type MapRepository struct {
 }
 
 // Инициализирует map для работы
-func (mp *MapRepository) InitStorage() {
+func (mp *MapRepository) InitStorage() error {
 	mp.storage = make(map[int]Entity, 10)
+	return nil
 }
 
 // Добавляет элемент в map, если его там нет
-func (mp *MapRepository) CreateRow(entity Entity) error {
+func (mp *MapRepository) CreateRow(ctx context.Context, entity Entity) error {
 	mp.mu.Lock()
 	defer mp.mu.Unlock()
 
@@ -31,7 +33,7 @@ func (mp *MapRepository) CreateRow(entity Entity) error {
 }
 
 // Получает элемент из map
-func (mp *MapRepository) GetRow(id int) (Entity, error) {
+func (mp *MapRepository) GetRow(ctx context.Context, id int) (Entity, error) {
 	mp.mu.RLock()
 	defer mp.mu.RUnlock()
 
@@ -45,7 +47,7 @@ func (mp *MapRepository) GetRow(id int) (Entity, error) {
 }
 
 // Удаляет элемент из map, если он есть в map
-func (mp *MapRepository) DeleteRow(id int) error {
+func (mp *MapRepository) DeleteRow(ctx context.Context, id int) error {
 	mp.mu.Lock()
 	defer mp.mu.Unlock()
 
@@ -59,7 +61,7 @@ func (mp *MapRepository) DeleteRow(id int) error {
 }
 
 // Обновляет элемент в map, если он есть
-func (mp *MapRepository) UpdateRow(entity Entity) error {
+func (mp *MapRepository) UpdateRow(ctx context.Context, entity Entity) error {
 	mp.mu.Lock()
 	defer mp.mu.Unlock()
 
@@ -73,7 +75,7 @@ func (mp *MapRepository) UpdateRow(entity Entity) error {
 }
 
 // Поиск по неполному совпадению
-func (mp *MapRepository) FindRow(entityFilter EntityFilter) ([]Entity, error) {
+func (mp *MapRepository) FindRow(ctx context.Context, entityFilter EntityFilter) ([]Entity, error) {
 	var hasFound bool = false
 	var findEntities []Entity = make([]Entity, 5)
 	for _, entity := range mp.storage {

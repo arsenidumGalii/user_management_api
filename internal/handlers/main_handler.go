@@ -1,9 +1,9 @@
 package handlers
 
 import (
-	"custom_http_api/internal/model"
-	"custom_http_api/internal/services"
 	"errors"
+	"user_managment_api/internal/model"
+	"user_managment_api/internal/services"
 )
 
 type User = model.User

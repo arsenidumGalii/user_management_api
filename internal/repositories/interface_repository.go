@@ -1,8 +1,9 @@
 package repositories
 
 import (
-	"custom_http_api/internal/model"
+	"context"
 	"errors"
+	"user_managment_api/internal/model"
 )
 
 type Entity = model.Entity
@@ -10,13 +11,13 @@ type EntityFilter = model.EntityFilter
 
 // описание интерфейса репозитория
 type Repository interface {
-	CreateRow(entity Entity) error
-	GetRow(id int) (Entity, error)
-	DeleteRow(id int) error
-	UpdateRow(entity Entity) error
-	FindRow(entityFilter model.EntityFilter) ([]Entity, error)
+	InitStorage() error
+	CreateRow(ctx context.Context, entity Entity) error
+	GetRow(ctx context.Context, id int) (Entity, error)
+	DeleteRow(ctx context.Context, id int) error
+	UpdateRow(ctx context.Context, entity Entity) error
+	FindRow(ctx context.Context, entityFilter model.EntityFilter) ([]Entity, error)
 	//ParticlyUpdateRow(entity *Entity) error
-	InitStorage()
 }
 
 // ошибки, возникающие при работе с репозиторием
