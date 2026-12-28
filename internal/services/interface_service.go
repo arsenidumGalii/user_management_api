@@ -23,7 +23,7 @@ type UserService interface {
 
 type AccountService interface {
 	CreateAccount(ctx context.Context, account Account) error
-	AuthorizeUser(ctx context.Context, login string, password string) (*Account, error)
+	AuthorizeAccount(ctx context.Context, login string, password string) (*Account, error)
 	RedactAccount(ctx context.Context, id int, accountFilter AccountFilter) error
 	DeleteAccount(ctx context.Context, id int) error
 }

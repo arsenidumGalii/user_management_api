@@ -62,7 +62,7 @@ func (sr *UserSQLRepository) UpdateUser(ctx context.Context, id int, userFilter 
 	}
 	return nil
 }
-func (sr *UserSQLRepository) FindUser(ctx context.Context, userFilter UserFilter) ([]User, error) {
+func (sr *UserSQLRepository) FindUsers(ctx context.Context, userFilter UserFilter) ([]User, error) {
 	query := `SELECT id, surname, name, patronym, gender, birthday FROM users
 	WHERE ($1 IS NULL OR surname = $1)
 	AND ($2 IS NULL OR name = $2)

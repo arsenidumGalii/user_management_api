@@ -10,6 +10,12 @@ type ClassicUserService struct {
 	userRep repositories.UserRepository
 }
 
+func NewClassicUserService(userRep repositories.UserRepository) *ClassicUserService {
+	serv := new(ClassicUserService)
+	serv.userRep = userRep
+	return serv
+}
+
 func checkUserValidacy(user User) error {
 	if user.ID < 0 {
 		return fmt.Errorf("invalid id: %w", ErrNotNaturalID)
@@ -70,7 +76,7 @@ func (serv *ClassicUserService) RedactUser(ctx context.Context, id int, userFilt
 	return nil
 }
 
-func (serv *ClassicUserService) DeleteUser(ctx context.Context, id int) error {
+func (serv *ClassicUserService) RemoveUser(ctx context.Context, id int) error {
 
 	if id < 0 {
 		return fmt.Errorf("invalid id: %w", ErrNotNaturalID)

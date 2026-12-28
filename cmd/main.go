@@ -1,42 +1,42 @@
 package main
 
 import (
+	"database/sql"
+	"log"
 	"net/http"
-	"time"
 	"user_managment_api/internal/handlers"
 	"user_managment_api/internal/loggers"
-	"user_managment_api/internal/model"
 	"user_managment_api/internal/repositories"
 	"user_managment_api/internal/services"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
 // main
 func main() {
 
-	userRep := new(repositories.MapRepository)
-	roleRep := new(repositories.MapRepository)
-	userRep.InitStorage()
-	roleRep.InitStorage()
+	dsn := ""
+	db, err := sql.Open("pgx", dsn)
+	if err != nil {
+		log.Fatal("Can not open database")
+	}
 
-	demo_admin := model.NewAdmin("admin", "123")
-	roleRep.CreateRow(demo_admin)
-	demo_guest := model.NewGuest("guest", "123")
-	roleRep.CreateRow(demo_guest)
+	var userRep repositories.UserRepository = repositories.NewUserSQLRepository(db)
+	var accountRep repositories.AccountRepository = repositories.NewAccountSQLRepository(db)
 
-	service := services.NewService(userRep, roleRep)
-	mh := handlers.NewMainHandler(service)
+	var userService services.UserService = services.NewClassicUserService(userRep)
+	var accountService services.AccountService = services.NewClassicAccountService(accountRep)
 
-	logger := new(loggers.FileLogger)
-	logger.LogDirOpen("logs")
-	logger.LogFileOpen("log", time.Now().Nanosecond())
-	defer logger.Close()
+	var userHandler handlers.UserHandler = *handlers.NewUserHandler(userService)
+	var accountHandler handlers.AccountHandler = *handlers.NewAccountHandler(accountService)
 
-	verify := mh.CheckAuthorization
+	var logger loggers.Logger = loggers.NewFileLogger("logs", "log")
+	verify := accountHandler.VerifyAuthorization
 
-	http.HandleFunc("POST /users/auth", logger.LogFunc(mh.GiveToken))
-	http.HandleFunc("POST /users", logger.LogFunc(verify(mh.CreateUserHandler)))
-	http.HandleFunc("GET /users/{id}", logger.LogFunc(verify(mh.GetUserByIdHandler)))
-	http.HandleFunc("DELETE /users/delete/{id}", logger.LogFunc(verify(mh.DeleteUserHandler)))
-	http.HandleFunc("PUT /users/update", logger.LogFunc(verify(mh.UpdateUserHandler)))
-	http.ListenAndServe(":8080", nil)
+	http.HandleFunc("/account/auth", logger.LogFunc(accountHandler.GiveToken))
+	http.HandleFunc("/users/add", logger.LogFunc(verify(userHandler.CreateUserHandler)))
+	http.HandleFunc("/users/get/{id}", logger.LogFunc(verify(userHandler.GetUserByIdHandler)))
+	http.HandleFunc("/users/redact", logger.LogFunc(verify(userHandler.UpdateUserHandler)))
+	http.HandleFunc("/users/remove/{id}", logger.LogFunc(verify(userHandler.DeleteUserHandler)))
+	http.HandleFunc("/users/find", logger.LogFunc(verify(userHandler.FindUsersHandler)))
 }

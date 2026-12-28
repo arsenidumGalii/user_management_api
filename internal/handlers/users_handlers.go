@@ -7,17 +7,17 @@ import (
 	"net/http"
 	"strconv"
 	"time"
+	"user_managment_api/internal/services"
 )
+
+func NewUserHandler(userService services.UserService) *UserHandler {
+	userHandler := new(UserHandler)
+	userHandler.userService = userService
+	return userHandler
+}
 
 // слой обработчиков CRUD для пользователй
 func (uh *UserHandler) CreateUserHandler(rw http.ResponseWriter, req *http.Request) error {
-
-	if req.Method != "POST" {
-		message := fmt.Sprintf("Uncorrect method: %s, wanted: POST", req.Method)
-		http.Error(rw, message, 405)
-		return ErrWrongRequest
-	}
-
 	newUser := new(User)
 
 	err := json.NewDecoder(req.Body).Decode(newUser)
@@ -44,13 +44,6 @@ func (uh *UserHandler) CreateUserHandler(rw http.ResponseWriter, req *http.Reque
 }
 
 func (uh *UserHandler) GetUserByIdHandler(rw http.ResponseWriter, req *http.Request) error {
-
-	if req.Method != "GET" {
-		message := fmt.Sprintf("Uncorrect method: %s, wanted: POST", req.Method)
-		http.Error(rw, message, 405)
-		return ErrWrongRequest
-	}
-
 	id, err := strconv.Atoi(req.PathValue("id"))
 
 	if err != nil {
@@ -85,12 +78,6 @@ func (uh *UserHandler) GetUserByIdHandler(rw http.ResponseWriter, req *http.Requ
 
 func (uh *UserHandler) UpdateUserHandler(rw http.ResponseWriter, req *http.Request) error {
 
-	if req.Method != "PUT" {
-		message := fmt.Sprintf("Uncorrect method: %s, wanted: POST", req.Method)
-		http.Error(rw, message, 405)
-		return ErrWrongRequest
-	}
-
 	type UpdateToken struct {
 		UserID           int        `json:"id"`
 		UpdateUserFilter UserFilter `json:"user_filter"`
@@ -121,12 +108,6 @@ func (uh *UserHandler) UpdateUserHandler(rw http.ResponseWriter, req *http.Reque
 }
 
 func (uh *UserHandler) DeleteUserHandler(rw http.ResponseWriter, req *http.Request) error {
-
-	if req.Method != "DELETE" {
-		message := fmt.Sprintf("Uncorrect method: %s, wanted: POST", req.Method)
-		http.Error(rw, message, 405)
-		return ErrWrongRequest
-	}
 
 	id, err := strconv.Atoi(req.PathValue("id"))
 

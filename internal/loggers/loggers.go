@@ -6,12 +6,13 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 )
 
 type Logger interface {
 	LogFunc(func(http.ResponseWriter, *http.Request) error) func(http.ResponseWriter, *http.Request)
 	LogDirOpen(string) error
-	LogFileOpen(string, int) error
+	LogFileOpen(string) error
 }
 
 type FileLogger struct {
@@ -21,8 +22,16 @@ type FileLogger struct {
 	file        *os.File
 }
 
+func NewFileLogger(dirName string, fileName string) *FileLogger {
+	fl := new(FileLogger)
+	fl.LogDirOpen(dirName)
+	fl.LogFileOpen(fileName)
+	return fl
+}
+
 // устанавливает имя файла для логов и создает его
-func (fl *FileLogger) LogFileOpen(name string, salt int) error {
+func (fl *FileLogger) LogFileOpen(name string) error {
+	salt := time.Now().Nanosecond()
 	fl.logFileName = fmt.Sprintf("%s_%d.log", name, salt)
 	file, err := os.OpenFile(filepath.Join(fl.logFileDir, fl.logFileName),
 		os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0644)

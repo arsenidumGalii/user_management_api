@@ -11,7 +11,14 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"user_managment_api/internal/services"
 )
+
+func NewAccountHandler(accountService services.AccountService) *AccountHandler {
+	AccountHandler := new(AccountHandler)
+	AccountHandler.accountService = accountService
+	return AccountHandler
+}
 
 type TokenHeader struct {
 	AlgorithmCodingName string `json:"algorithm_coding"`
@@ -59,7 +66,7 @@ func (ah *AccountHandler) GiveToken(rw http.ResponseWriter, req *http.Request) e
 	ctx, cancel := context.WithTimeout(req.Context(), 5*time.Second)
 	defer cancel()
 
-	account, err := ah.accountService.AuthorizeUser(ctx, authRequest.Login, authRequest.Password)
+	account, err := ah.accountService.AuthorizeAccount(ctx, authRequest.Login, authRequest.Password)
 
 	if err != nil {
 		err = fmt.Errorf("Failing authorize account: %w", err)
