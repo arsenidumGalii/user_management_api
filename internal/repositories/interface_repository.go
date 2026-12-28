@@ -6,18 +6,26 @@ import (
 	"user_managment_api/internal/model"
 )
 
-type Entity = model.Entity
-type EntityFilter = model.EntityFilter
+type User = model.User
+type UserFilter = model.UserFilter
+type Account = model.Account
+type AccountFilter = model.AccountFilter
 
 // описание интерфейса репозитория
-type Repository interface {
-	InitStorage() error
-	CreateRow(ctx context.Context, entity Entity) error
-	GetRow(ctx context.Context, id int) (Entity, error)
-	DeleteRow(ctx context.Context, id int) error
-	UpdateRow(ctx context.Context, entity Entity) error
-	FindRow(ctx context.Context, entityFilter model.EntityFilter) ([]Entity, error)
-	//ParticlyUpdateRow(entity *Entity) error
+type UserRepository interface {
+	CreateUser(ctx context.Context, user User) error
+	GetUserById(ctx context.Context, id int) (*User, error)
+	UpdateUser(ctx context.Context, id int, userFilter UserFilter) error
+	DeleteUser(ctx context.Context, id int) error
+	FindUsers(ctx context.Context, userFilter UserFilter) ([]User, error)
+}
+
+// описание интерфейса репозитория
+type AccountRepository interface {
+	CreateAccount(ctx context.Context, account Account) error
+	Authorize(ctx context.Context, login string, password string) (*Account, error)
+	UpdateAccount(ctx context.Context, id int, accountFilter AccountFilter) error
+	DeleteAccount(ctx context.Context, id int) error
 }
 
 // ошибки, возникающие при работе с репозиторием

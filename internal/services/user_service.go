@@ -1,31 +1,35 @@
 package services
 
 import (
+	"context"
 	"fmt"
-	"user_managment_api/internal/model"
+	"user_managment_api/internal/repositories"
 )
 
-type User = model.User
+type ClassicUserService struct {
+	userRep repositories.UserRepository
+}
 
-func checkUserValidacy(user *User) (err error) {
+func checkUserValidacy(user User) error {
 	if user.ID < 0 {
 		return fmt.Errorf("invalid id: %w", ErrNotNaturalID)
 	}
-
-	if user.Age < 0 {
-		return fmt.Errorf("invalid age: %w", ErrNotNaturalAge)
-	} else if user.Age > 150 {
-		return fmt.Errorf("invalid age: %w", ErrAgeGreaterLimit)
-	}
-
 	return nil
 }
 
-func (serv *Service) CreateUser(user *User) error {
+func checkUserFilterValidacy(userFilter UserFilter) error {
+	return nil
+}
 
-	checkUserValidacy(user)
+func (serv *ClassicUserService) AddUser(ctx context.Context, user User) error {
 
-	err := serv.UserRep.CreateRow(user)
+	err := checkUserValidacy(user)
+
+	if err != nil {
+		return fmt.Errorf("user is not validated: %w", err)
+	}
+
+	err = serv.userRep.CreateUser(ctx, user)
 
 	if err != nil {
 		return fmt.Errorf("can not create user: %w", err)
@@ -34,11 +38,30 @@ func (serv *Service) CreateUser(user *User) error {
 	return nil
 }
 
-func (serv *Service) UpdateUser(user *User) error {
+func (serv *ClassicUserService) GetUser(ctx context.Context, id int) (*User, error) {
 
-	checkUserValidacy(user)
+	if id < 0 {
+		return nil, fmt.Errorf("invalid id: %w", ErrNotNaturalID)
+	}
 
-	err := serv.UserRep.UpdateRow(user)
+	user, err := serv.userRep.GetUserById(ctx, id)
+
+	if err != nil {
+		return nil, fmt.Errorf("can not get user by id: %w", err)
+	}
+
+	return user, nil
+}
+
+func (serv *ClassicUserService) RedactUser(ctx context.Context, id int, userFilter UserFilter) error {
+
+	err := checkUserFilterValidacy(userFilter)
+
+	if err != nil {
+		return fmt.Errorf("user filter is not validated: %w", err)
+	}
+
+	err = serv.userRep.UpdateUser(ctx, id, userFilter)
 
 	if err != nil {
 		return fmt.Errorf("can not update user: %w", err)
@@ -47,34 +70,34 @@ func (serv *Service) UpdateUser(user *User) error {
 	return nil
 }
 
-func (serv *Service) GetUserById(id int) (*User, error) {
-
-	if id < 0 {
-		return nil, fmt.Errorf("invalid id: %w", ErrNotNaturalID)
-	}
-
-	entity, err := serv.UserRep.GetRow(id)
-
-	if err != nil {
-		return nil, fmt.Errorf("can not get user by id: %w", err)
-	}
-
-	user := entity.(*User)
-
-	return user, nil
-}
-
-func (serv *Service) DeleteUser(id int) error {
+func (serv *ClassicUserService) DeleteUser(ctx context.Context, id int) error {
 
 	if id < 0 {
 		return fmt.Errorf("invalid id: %w", ErrNotNaturalID)
 	}
 
-	err := serv.UserRep.DeleteRow(id)
+	err := serv.userRep.DeleteUser(ctx, id)
 
 	if err != nil {
 		return fmt.Errorf("can not delete user: %w", err)
 	}
 
 	return nil
+}
+
+func (serv *ClassicUserService) FindUsers(ctx context.Context, userFilter UserFilter) ([]User, error) {
+
+	err := checkUserFilterValidacy(userFilter)
+
+	if err != nil {
+		return nil, fmt.Errorf("user filter is not validated: %w", err)
+	}
+
+	users, err := serv.userRep.FindUsers(ctx, userFilter)
+
+	if err != nil {
+		return nil, fmt.Errorf("can not find users: %w", err)
+	}
+
+	return users, nil
 }
