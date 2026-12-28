@@ -7,10 +7,20 @@ import (
 )
 
 type User = model.User
+type UserFilter = model.UserFilter
+type Account = model.Account
+type AccountFilter = model.AccountFilter
 
 // описание главного обработчика
-type MainHandler struct {
-	Serv *services.Service
+type UserHandler struct {
+	userService services.UserService
+}
+
+type AccountHandler struct {
+	accountService      services.AccountService
+	algorithmCodingName string
+	typeToken           string
+	secret              []byte
 }
 
 // описание ошибок, происходящих при обработке эндпоинтов
@@ -21,10 +31,3 @@ var (
 	ErrForbiddenAction = errors.New("forbidden action")
 	ErrExpiredToken    = errors.New("expired data")
 )
-
-// конструктор главного обработчика
-func NewMainHandler(serv *services.Service) (mh *MainHandler) {
-	mh = new(MainHandler)
-	mh.Serv = serv
-	return
-}

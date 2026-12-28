@@ -15,7 +15,7 @@ type AccountFilter = model.AccountFilter
 // структура сервиса
 type UserService interface {
 	AddUser(ctx context.Context, user User) error
-	GetUser(ctx context.Context, id int) (*User, int)
+	GetUser(ctx context.Context, id int) (*User, error)
 	RedactUser(ctx context.Context, id int, userFilter UserFilter) error
 	RemoveUser(ctx context.Context, id int) error
 	FindUsers(ctx context.Context, userFilter UserFilter) ([]User, error)
